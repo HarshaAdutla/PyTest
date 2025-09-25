@@ -1,0 +1,195 @@
+Pytest is a testing framework used to execute test scripts using commands.
+We generally run test cases in the IDE itself but if we are writing test cases in Pytest framework we need to execute them using command only. We can
+execute using IDE also but not recommended.
+
+There some rules to write test cases in pytest, which are test script name should start or end with 'test_'. Start: test_MyFunction.py, End:
+'MyFunction_test.py'. And also the class names. Class name should also have Test in their names then only it works.
+
+And in the script we need to write all the code in the functions/methods only.
+Direct code in the script is not recommended.
+
+And we don't need to call the function when we run the code pytest will call the function.
+
+And Same as the script name function name should start with 'test_'.
+Ex: def test_myFunction():
+
+If the function doesn't have test_ then it won't treat it as a pytest test case.
+
+If we write any print statements in the script pytest will hide it automatically, it won't print it in the console or in the Terminal/Command Prompt.
+
+To see all the console outputs we need to use one flag in the run command which is -s
+'-s' will print all the outputs in the Terminal/Command Prompt.
+Ex: py.test test_MyFunction.py -s       -> Prints all the output
+
+
+PyTest Commands:-
+
+Execute all the Pytest scripts
+Command: py.test
+This will execute all the pytest scripts in that particular folder.
+
+Execute a Particular Script,
+Command: py.test <script name with extension>
+        Ex: py.test test_myFunction().py
+This will execute that particular script.
+
+Execute With Full Details
+Command: py.test test_myFunction().py -v
+This will print all the details in the Terminal/command line. Which function is executed and which one failed and which one is passed.
+
+Print all output's in the Terminal/Command line Prompt
+Command: py.test test_myFunction().py -v -s
+-s will print all the outputs in the Terminal/command line prompt
+
+If we define any two functions with same name and each one has different print statements(console outputs) then the second one will be displayed
+because first one will be overridden.
+
+So should not define any two functions with the same name. Function name should be unique.
+
+
+Regular Expressions:-
+Let's say I have 100 Test cases and in that some of them are related to one module like credit card. So all the credit card functions have the name as
+credit card.
+
+We can execute these test cases by using regular expressions. We need to include -k in the command line to use the regular expressions.
+Ex: py.test -k credit -v -s     -> This will run all the functions whose name has credit in it.
+
+
+We can also run specific file.
+Ex: py.test <test script name>
+    py.test test_demo1.py
+
+
+Grouping Of Test Cases:-
+By using regular expressions we can run multiple tests at a time. But what if we want to run multiple tests which doesn't have the same matching word
+in it?.
+For that we can run tests by making them groups. Means we can mark them as we want like regression, smoke and sanity like that.
+
+To do that we need to import pytest package to the script and then use the mark function. (Like Tags)
+    @pytest.mark.smoke
+    @pytest.mark.regression
+    @pytest.mark.sanity
+
+If we want to skip any test case we need to mark it as skip. pytest does have predefined marking in that skip is one of them.
+    @pytest.mark.skip       -> This will skip those skip marked test cases. It won't execute them.
+
+
+If we want to execute one file but if it failed, and we don't want to see it in the output reports, we can use xfail mark(tag).
+    @pytest.mark.xfail
+So if the test is passed then it will give the output in the reports along with xpassed status but if it fails it won't show anything on the reports
+just says xfailed.
+Even though it is passed it won't be counted in the passed tests it will be treated as xpassed.
+
+
+
+Fixtures:-
+In other frameworks like robot and selenium and TestNG we use test setup and test teardown methods right. In Python, we call them Fixtures, but we can
+do a lot more in python.
+
+We need to pass the fixture as an argument to our test, when we run the test it will execute the fixture first then the executes the test.
+
+In the third script I have defined two functions one is a fixture which will be executed first and then the next one is extends from the fixture.
+
+
+If we want to execute the teardown, we don't need to create other function using fixtures we can use the same function just by putting yield keyword.
+yield will pause the current function(fixture function) execution and executes the test function after that it will execute the rest of the fixture
+function. Which means we can write the all setup operations and then put a yield keyword in the fixture function after yield write the teardown
+operations.
+
+So the process looks like Setup(fixture, then yield) and the test execution and then the Teardown(fixture).
+
+
+
+Conftest:-
+Conftest is just a file contains all the repeated codes inside it. We can use it where ever we want in our code.
+We open browser for all the test cases right, so far we are writing the opening browser operation in all the scripts it increases the efforts, and
+also
+ it is not a good practice. So in pytest we have file called conftest.py(file name should have to be this only). And we will write all the setup and
+ teardown methods in this file.
+
+ When use the setup method in any script it will look for it in the local scope then it will look for it in the conftest file(No need to import the
+ file to the script). If it's there it will execute all the function which are mentioned.
+
+ This conftest file has the entire folder scope all the scripts in that folder can be able to access the conftest methods without importing to the
+ scripts.
+
+In simple words conftest is a folder to keep all the fixture files.
+
+We don't keep fixtures in the test scripts. All the fixtures will be defined in the conftest file.
+
+
+Execution Flow:-
+    In pytest we have to write everything inside the function so when we run any test it will check if the function has any parameters. So we already
+passed the fixture method as an argument to function right. So it will check for that function in the local scope(with in the script) if it didn't
+find it there it will check for any conftest file in that directory then executes it.
+
+
+If any fixture is used in multiple test then we need to keep it in the conftest Instead of repeating it in all the test. If we keep anything in the
+conftest those will be automatically available to all the files in that directory.
+
+Let's say if we have multiple test case, and we need to execute the fixture for each test case can we do that by passing the fixture as parameter to
+those test case but passing fixture as a parameter to lot of test cases is not a good practice. So we need to create a class, and we need to pass the
+fixture as a parameter to the class.
+Ex:- @pytest.mark.useFixtures
+
+We need to define this for the class. Then this fixture will execute for each and every test case.
+
+If we want to run the fixture only once before the class but not before each and every test case, we need to define the scope of the fixture in the
+conftest file.
+
+@pytest.fixture(scope=class)
+def fixture_name():
+    -----
+    yield
+    -----
+
+So it means that the fixture scope is only to the class. So this will execute at the class beginning and at the end of class execution.
+
+
+****** Data Driven *********
+Data Driven Testing:-
+We can do the data driving testing as well using fixtures.
+In functions, we send the data back using return statement same way we ca ndo that in the fixtures too. We need to use the return statement to return
+the data to the function.
+
+In the conftest I have defined a new function as data_load. This function is returning a list of strings. So when I use this fixture in the test this
+list will be the input to that test(test_demo5.py).
+
+In the test file the function is defined inside a class. To use any fixture we need to mark it (@pytest.mark.<fixture Name>).
+
+To Retrieve the data we need to pass the fixture as argument to the function/method(def my_func("<Fixture Name>")).
+Example:-test_demo5.py data_load function
+
+
+
+***** Parameterizing Fixture *****
+To run any test with multiple sets of data we can parameterize the fixtures(multi_browser - function is conftest).
+
+While creating the fixture we will pass params to the fixture
+@pytest.fixture(params=["Harsha", "Vardhan", "Reddy"])      - List of strings
+@py.test.fixture(params=[("Chrome", "Harsha"), ("Firefox", "Vardhan"), ("Reddy",)])     - List of tuples.
+In the second example i have passed a list of tuples and in the last tuple i have send only one item and ended with comma. Because if I didn't put the
+comma there it will treat it as a string and will print only a character if we use index in the test.
+
+We need pass all the parameters in the list only. Like we can pass a list of strings, integers, dictionaries etc.,.
+
+TODO: Interview Question
+What is Fixture Injection?
+    In Pytest we should pass fixtures as an argument to any function. Passing a fixture as an argument to a function is called fixture injection
+    This is how pytest handles dependency injection for tests.
+
+TODO: Command Line Options
+Command Line Options:
+    We can pass some values in the command line also. Like we might have configured multiple browser instances for multiple browsers, and we can pass
+that particular value from the command line itself.
+
+like --browser_name chrome, To use these first we need to register these command line options in the script.
+
+To register them there is one hook function in pytest we need to use that function.
+
+def pytest_addoption(parser):
+
+
+
+
+
